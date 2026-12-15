@@ -634,3 +634,7 @@ plot objects were unchanged by the layout-only export.
   missing tests. This journal is being returned to the tracked repository
   copy so significant project changes and validation are recorded with the
   source.
+- Clarified why the inspection pools counts before calculating rates, what it
+  assumes about the saved CSV, and how the sampling error and chance cutoff are
+  used. The executable syntax and printed output on the saved CSV match the
+  preceding revision.
