@@ -40,6 +40,9 @@ checkpoints/
 /test.py
 /test_1.py
 
+# Local research log
+/logs.md
+
 # OS / editor
 .DS_Store
 Thumbs.db

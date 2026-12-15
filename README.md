@@ -217,9 +217,7 @@ uv.lock            reproducible dependency lock
 
 Generated diagrams under `diagrams/`, root scratch files `test.py` and
 `test_1.py`, virtual environments, bytecode, and tool caches are intentionally
-ignored and are not part of the tracked project snapshot. The root
-`logs.md` records significant project changes and validation results in the
-repository.
+ignored and are not part of the tracked project snapshot.
 
 ## Current limitations
 
