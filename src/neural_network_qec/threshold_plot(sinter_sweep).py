@@ -1,11 +1,4 @@
-"""My first inspection of the saved Sinter batches, before plotting them.
-
-Run this file from the repository root. It prints representative grouped rows;
-it does not yet combine batches, separate round counts, or estimate a threshold.
-"""
-
 import json
-
 import pandas as pd
 
 # import numpy as np
@@ -21,16 +14,30 @@ expanded_df = parsed_dicts.apply(pd.Series)
 # print(expanded_df.value_counts())
 
 df1 = pd.concat([df.drop(columns=["json_metadata"]), expanded_df], axis=1)
-df2 = df1.drop(columns=["discards", "decoder", "custom_counts", "noise_model"])
+df2 = df1.drop(columns=["discards", "decoder", "custom_counts", "noise_model","strong_id"])
 # df1['raw_ler'] = df1['errors'] / df1['shots']
-# print(df2.columns)
-# print(df2.value_counts())
+#print(df2.head())
+#print(df2.value_counts())
 
-# I am inspecting the metadata layout here. first() selects the first
-# non-null value per column, not a sum of repeated simulation batches. Grouping
-# only by (d, p) also mixes round counts, so these are not aggregate LERs.
-group_df = df2.groupby(["d", "p"])
-print(group_df.first())
+
+group_df = df2.groupby(["d", "p", "rounds"]).sum().reset_index()
+
+group_df['raw_ler'] = group_df['errors']/group_df['shots']
+
+#I calculated a standard error to check how much trustworthy is each row from the dataframe/csv
+group_df['standard_error'] = (( group_df['raw_ler'] * (1 - group_df['raw_ler']) / group_df['shots']))**(1/2)
+
+#Creating a boolean mask column to differentiate useful rows from others using standard_error
+group_df['z'] = (0.5 - group_df['raw_ler']).abs() / group_df['standard_error']
+group_df['mask'] = group_df['z'] <=2
+
+#dropping True rows
+group_df = group_df[group_df['mask']!=True]
+print(group_df)
+
+
+#print(group_df.value_counts())
+
 
 # print(df1['discards'].unique())
 # value_counts().sum())

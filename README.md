@@ -168,10 +168,14 @@ summed for each full task identity before calculating a task's error rate.
 uv run python 'src/neural_network_qec/threshold_plot(sinter_sweep).py'
 ```
 
-Despite its filename, this script currently expands JSON metadata and prints
-first grouped values. It does not plot a threshold or aggregate batches, and
-its `(d, p)` grouping mixes different round counts. Treat its output as a
-metadata inspection rather than a statistical result.
+Despite its filename, this script does not plot a threshold. It expands JSON
+metadata, sums batches separately by distance, physical error rate, and round
+count, and calculates the raw logical error rate as `errors / shots`. It also
+calculates the binomial standard error and filters out rows whose estimated
+error rate is within two standard errors of 0.5. It prints the remaining rows;
+it does not renumber them, print the removed rows, transform rates for a
+threshold fit, or calculate a threshold. The filter is an exploratory
+inspection step, not a confidence interval for a threshold estimate.
 
 ## Circuit diagrams
 
@@ -206,9 +210,7 @@ src/neural_network_qec/
     normal_sweep.py  direct MWPM probability sweep and threshold estimate
     sinter_sweep.py  resumable adaptive Sinter experiment
     viz.py           Stim diagram viewer and threshold plotting helper
-    threshold_plot(sinter_sweep).py  exploratory Sinter metadata inspection
-tests/
-    test_packaging.py  package and declared-entry-point regression checks
+    threshold_plot(sinter_sweep).py  exploratory Sinter batch aggregation
 pyproject.toml     package, dependency, and tool configuration
 uv.lock            reproducible dependency lock
 ```
@@ -216,8 +218,8 @@ uv.lock            reproducible dependency lock
 Generated diagrams under `diagrams/`, root scratch files `test.py` and
 `test_1.py`, virtual environments, bytecode, and tool caches are intentionally
 ignored and are not part of the tracked project snapshot. The root
-`logs.md` journal is also local-only and ignored; it is not distributed with
-the published source.
+`logs.md` records significant project changes and validation results in the
+repository.
 
 ## Current limitations
 
@@ -234,8 +236,9 @@ the published source.
 - The asymmetric noise-model label and output filename are written separately
   from the four numerical noise arguments, so future parameter edits must keep
   them synchronized manually.
-- The tracked tests cover package/entry-point integrity only; they do not yet
-  test the circuit, decoder, threshold interpolation, or experiment numerics.
+- There is currently no automated test suite in the working tree. In
+  particular, circuit, decoder, threshold interpolation, and experiment
+  numerics have no regression tests.
 - Neural-network training, learned decoding, evaluation, and benchmarking
   against the MWPM baseline are not implemented yet.
 
